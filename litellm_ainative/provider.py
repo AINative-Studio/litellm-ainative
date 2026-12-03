@@ -25,7 +25,17 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 API_BASE = "https://api.ainative.studio/api/v1"
-INSTANT_DB_URL = "https://api.ainative.studio/api/v1/instant-db"
+
+# Must include the /public segment. /api/v1/instant-db returns 404; the live
+# route is /api/v1/public/instant-db, which is also the only instant-db path in
+# the OpenAPI schema. Without it, _auto_provision() raise_for_status()es on the
+# 404 and the zero-config onboarding this package advertises fails for every
+# user who has no AINATIVE_API_KEY set. Sibling packages
+# (ainative-openai-python, instructor-ainative) already use this path.
+#
+# API_BASE above deliberately stays at the /api/v1 root: /api/v1/chat/completions
+# is a live route in the schema, so it is a separate concern from provisioning.
+INSTANT_DB_URL = "https://api.ainative.studio/api/v1/public/instant-db"
 
 # Model catalog — maps friendly short names to the upstream model IDs
 # accepted by the AINative chat completions endpoint.
